@@ -32,6 +32,13 @@ public static class StudentGroupEndpoints
             CancellationToken cancellationToken) =>
             Results.Ok(await service.UpdateAsync(id, request, cancellationToken)));
 
+        groups.MapDelete("/{id:int}", async (int id, StudentGroupService service, CancellationToken cancellationToken) =>
+        {
+            await service.DeleteAsync(id, cancellationToken);
+
+            return Results.NoContent();
+        });
+
         return app;
     }
 }
