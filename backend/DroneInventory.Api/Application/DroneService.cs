@@ -68,6 +68,30 @@ public class DroneService(DroneInventoryDbContext db)
         return await GetAsync(id, cancellationToken);
     }
 
+    // Loans are kept permanently (REQ-010), so only a drone that was never loaned can be deleted.
+    public async Task DeleteAsync(int id, CancellationToken cancellationToken)
+    {
+        var drone = await db.Drones.FindAsync([id], cancellationToken) ?? throw NotFound(id);
+
+        if (await db.Loans.AnyAsync(loan => loan.DroneId == id, cancellationToken))
+        {
+            throw HasLoans(drone);
+        }
+
+        db.Drones.Remove(drone);
+
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException)
+        {
+            // The foreign key is the last line of defence, e.g. when the drone is loaned
+            // at the same moment.
+            throw HasLoans(drone);
+        }
+    }
+
     // The status is derived from the active loan of a drone and never stored (design D1).
     private IQueryable<DroneResponse> ToResponses(IQueryable<Drone> drones) =>
         drones.Select(drone => new DroneResponse(
@@ -112,6 +136,9 @@ public class DroneService(DroneInventoryDbContext db)
     }
 
     private static ConflictException NameTaken(string name) => new($"A drone named \"{name}\" already exists.");
+
+    private static ConflictException HasLoans(Drone drone) =>
+        new($"The drone \"{drone.Name}\" cannot be deleted because it has loans.");
 
     private static NotFoundException NotFound(int id) => new($"No drone with id {id} exists.");
 

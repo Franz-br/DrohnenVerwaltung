@@ -38,6 +38,13 @@ public static class DroneEndpoints
             CancellationToken cancellationToken) =>
             Results.Ok(await service.UpdateAsync(id, request, cancellationToken)));
 
+        drones.MapDelete("/{id:int}", async (int id, DroneService service, CancellationToken cancellationToken) =>
+        {
+            await service.DeleteAsync(id, cancellationToken);
+
+            return Results.NoContent();
+        });
+
         return app;
     }
 }
