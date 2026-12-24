@@ -1,9 +1,10 @@
 <form (submit)="save($event)" novalidate aria-labelledby="drone-form-title">
-  <h2 id="drone-form-title">Add a drone</h2>
+  <h2 id="drone-form-title">{{ drone() ? 'Edit ' + drone()!.name : 'Add a drone' }}</h2>
 
   <div class="field">
     <label for="drone-name">Name</label>
     <input
+      #nameInput
       id="drone-name"
       type="text"
       [formField]="droneForm.name"
@@ -28,5 +29,8 @@
     <p role="alert" class="error">{{ message }}</p>
   }
 
-  <button type="submit" [disabled]="droneForm().submitting()">Add drone</button>
+  <button type="submit" [disabled]="droneForm().submitting()">{{ drone() ? 'Save changes' : 'Add drone' }}</button>
+  @if (drone()) {
+    <button type="button" class="secondary" (click)="cancelled.emit()">Cancel</button>
+  }
 </form>

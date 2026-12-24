@@ -1,6 +1,11 @@
-<h1>Drones</h1>
+<h1 #heading tabindex="-1">Drones</h1>
 
-<app-drone-form (created)="load()" />
+<app-drone-form
+  [drone]="editing()"
+  (created)="load()"
+  (updated)="finishEditing()"
+  (cancelled)="editing.set(null)"
+/>
 
 <form class="filter" role="search" aria-label="Drones" (submit)="search($event)">
   <div class="field">
@@ -18,6 +23,11 @@
   <button type="submit">Search</button>
 </form>
 
+<p role="status">{{ confirmation() }}</p>
+@if (deleteError(); as message) {
+  <p role="alert" class="error">{{ message }}</p>
+}
+
 @if (error(); as message) {
   <p role="alert" class="error">{{ message }}</p>
 } @else if (loading()) {
@@ -32,6 +42,7 @@
         <th scope="col">Name</th>
         <th scope="col">Status</th>
         <th scope="col">Description</th>
+        <th scope="col">Actions</th>
       </tr>
     </thead>
     <tbody>
@@ -42,6 +53,10 @@
             <span class="status" [class.status-loaned]="drone.status === 'Loaned'">{{ drone.status }}</span>
           </td>
           <td>{{ drone.description }}</td>
+          <td class="actions">
+            <button type="button" [attr.aria-label]="'Edit ' + drone.name" (click)="editing.set(drone)">Edit</button>
+            <button type="button" [attr.aria-label]="'Delete ' + drone.name" (click)="delete(drone)">Delete</button>
+          </td>
         </tr>
       }
     </tbody>

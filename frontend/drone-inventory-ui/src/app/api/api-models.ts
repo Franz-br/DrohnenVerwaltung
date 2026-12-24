@@ -20,6 +20,11 @@ export interface CreateDroneRequest {
   description: string;
 }
 
+export interface UpdateDroneRequest {
+  name: string;
+  description: string;
+}
+
 export interface StudentGroup {
   id: number;
   name: string;

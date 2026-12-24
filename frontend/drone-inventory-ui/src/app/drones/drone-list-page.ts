@@ -1,6 +1,7 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { form, FormField } from '@angular/forms/signals';
 import { Drone, DroneStatus } from '../api/api-models';
+import { problemMessage } from '../api/problem-message';
 import { DroneApi } from './drone-api';
 import { DroneForm } from './drone-form';
 
@@ -19,6 +20,13 @@ export class DroneListPage {
   protected readonly loading = signal(true);
   protected readonly error = signal<string | null>(null);
 
+  protected readonly editing = signal<Drone | null>(null);
+  // Result of the last deletion. Loading errors are shown separately.
+  protected readonly deleteError = signal<string | null>(null);
+  protected readonly confirmation = signal('');
+
+  private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
+
   private readonly filter = signal<{ search: string; status: DroneStatus | '' }>({
     search: '',
     status: ''
@@ -29,6 +37,32 @@ export class DroneListPage {
 
   constructor() {
     this.load();
+  }
+
+  protected finishEditing(): void {
+    this.editing.set(null);
+    this.load();
+  }
+
+  // The backend decides whether a drone can be deleted: one with loans has to stay (REQ-010).
+  protected delete(drone: Drone): void {
+    if (!window.confirm(`Delete the drone "${drone.name}"? This cannot be undone.`)) {
+      return;
+    }
+    this.confirmation.set('');
+    this.droneApi.delete(drone.id).subscribe({
+      next: () => {
+        this.deleteError.set(null);
+        this.confirmation.set(`${drone.name} was deleted.`);
+        if (this.editing()?.id === drone.id) {
+          this.editing.set(null);
+        }
+        // The pressed button disappears with its row, so the focus needs a new place.
+        this.heading().nativeElement.focus();
+        this.load();
+      },
+      error: (error) => this.deleteError.set(problemMessage(error))
+    });
   }
 
   protected search(event: Event): void {
