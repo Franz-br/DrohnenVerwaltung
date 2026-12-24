@@ -80,6 +80,8 @@ npm test -- --watch=false
 |---|---|
 | `GET /api/drones?search=tello&status=Available` | List drones with their status. Both filters are optional |
 | `POST /api/drones` | Add a drone |
+| `GET /api/drones/{id}` | Read a drone |
+| `PUT /api/drones/{id}` | Change name and description |
 | `GET /api/student-groups` | List student groups |
 | `POST /api/student-groups` | Add a student group |
 | `GET /api/loans?status=Active` | List active loans |

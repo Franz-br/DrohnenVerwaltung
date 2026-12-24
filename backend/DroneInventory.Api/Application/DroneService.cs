@@ -32,22 +32,56 @@ public class DroneService(DroneInventoryDbContext db)
                 db.Loans.Any(loan => loan.DroneId == drone.Id && loan.Status == LoanStatus.Active) == loaned);
         }
 
-        // The status is derived from the active loan of a drone and never stored (design D1).
-        return await drones
-            .OrderBy(drone => drone.Name)
-            .Select(drone => new DroneResponse(
-                drone.Id,
-                drone.Name,
-                drone.Description,
-                db.Loans.Any(loan => loan.DroneId == drone.Id && loan.Status == LoanStatus.Active)
-                    ? DroneStatus.Loaned
-                    : DroneStatus.Available))
-            .ToListAsync(cancellationToken);
+        return await ToResponses(drones.OrderBy(drone => drone.Name)).ToListAsync(cancellationToken);
     }
+
+    public async Task<DroneResponse> GetAsync(int id, CancellationToken cancellationToken) =>
+        await ToResponses(db.Drones.Where(drone => drone.Id == id)).SingleOrDefaultAsync(cancellationToken)
+            ?? throw NotFound(id);
 
     public async Task<DroneResponse> CreateAsync(CreateDroneRequest request, CancellationToken cancellationToken)
     {
-        var name = request.Name?.Trim();
+        var drone = new Drone
+        {
+            Name = await ValidateNameAsync(request.Name, null, cancellationToken),
+            Description = request.Description?.Trim() ?? ""
+        };
+
+        db.Drones.Add(drone);
+        await SaveAsync(drone.Name, cancellationToken);
+
+        // A new drone has no loans yet, so it is always available.
+        return new DroneResponse(drone.Id, drone.Name, drone.Description, DroneStatus.Available);
+    }
+
+    public async Task<DroneResponse> UpdateAsync(
+        int id,
+        UpdateDroneRequest request,
+        CancellationToken cancellationToken)
+    {
+        var drone = await db.Drones.FindAsync([id], cancellationToken) ?? throw NotFound(id);
+
+        drone.Name = await ValidateNameAsync(request.Name, id, cancellationToken);
+        drone.Description = request.Description?.Trim() ?? "";
+        await SaveAsync(drone.Name, cancellationToken);
+
+        return await GetAsync(id, cancellationToken);
+    }
+
+    // The status is derived from the active loan of a drone and never stored (design D1).
+    private IQueryable<DroneResponse> ToResponses(IQueryable<Drone> drones) =>
+        drones.Select(drone => new DroneResponse(
+            drone.Id,
+            drone.Name,
+            drone.Description,
+            db.Loans.Any(loan => loan.DroneId == drone.Id && loan.Status == LoanStatus.Active)
+                ? DroneStatus.Loaned
+                : DroneStatus.Available));
+
+    // Returns the trimmed name. The drone being updated may keep its own name.
+    private async Task<string> ValidateNameAsync(string? input, int? ownId, CancellationToken cancellationToken)
+    {
+        var name = input?.Trim();
 
         if (string.IsNullOrEmpty(name))
         {
@@ -55,19 +89,16 @@ public class DroneService(DroneInventoryDbContext db)
         }
 
         // The name column uses the NOCASE collation, so this comparison ignores case.
-        if (await db.Drones.AnyAsync(drone => drone.Name == name, cancellationToken))
+        if (await db.Drones.AnyAsync(drone => drone.Name == name && drone.Id != ownId, cancellationToken))
         {
-            throw new ConflictException($"A drone named \"{name}\" already exists.");
+            throw NameTaken(name);
         }
 
-        var drone = new Drone
-        {
-            Name = name,
-            Description = request.Description?.Trim() ?? ""
-        };
+        return name;
+    }
 
-        db.Drones.Add(drone);
-
+    private async Task SaveAsync(string name, CancellationToken cancellationToken)
+    {
         try
         {
             await db.SaveChangesAsync(cancellationToken);
@@ -76,12 +107,13 @@ public class DroneService(DroneInventoryDbContext db)
         {
             // The unique index on the name is the last line of defence, e.g. for two
             // simultaneous requests with the same name.
-            throw new ConflictException($"A drone named \"{name}\" already exists.");
+            throw NameTaken(name);
         }
-
-        // A new drone has no loans yet, so it is always available.
-        return new DroneResponse(drone.Id, drone.Name, drone.Description, DroneStatus.Available);
     }
+
+    private static ConflictException NameTaken(string name) => new($"A drone named \"{name}\" already exists.");
+
+    private static NotFoundException NotFound(int id) => new($"No drone with id {id} exists.");
 
     // % and _ are wildcards in LIKE, but here they are ordinary characters of the search text.
     private static string EscapeLike(string text) =>
