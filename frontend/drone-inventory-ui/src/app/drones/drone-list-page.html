@@ -2,12 +2,28 @@
 
 <app-drone-form (created)="load()" />
 
+<form class="filter" role="search" aria-label="Drones" (submit)="search($event)">
+  <div class="field">
+    <label for="drone-search">Search by name or description</label>
+    <input id="drone-search" type="search" [formField]="filterForm.search" />
+  </div>
+  <div class="field">
+    <label for="drone-status">Status</label>
+    <select id="drone-status" [formField]="filterForm.status">
+      <option value="">All</option>
+      <option value="Available">Available</option>
+      <option value="Loaned">Loaned</option>
+    </select>
+  </div>
+  <button type="submit">Search</button>
+</form>
+
 @if (error(); as message) {
   <p role="alert" class="error">{{ message }}</p>
 } @else if (loading()) {
   <p>Loading drones…</p>
 } @else if (drones().length === 0) {
-  <p>No drones yet.</p>
+  <p>{{ filtered() ? 'No drones match your search.' : 'No drones yet.' }}</p>
 } @else {
   <table>
     <caption class="visually-hidden">All drones</caption>

@@ -14,4 +14,5 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `GET /health` reports whether the API and its database work
 - Setting `Database:MigrateOnStartup` applies migrations at startup outside Development
 - Docker Compose setup for the whole system
+- Search and status filter for the drone list
 - README, changelog and pull request template

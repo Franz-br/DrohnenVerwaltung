@@ -1,3 +1,42 @@
+.filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+input,
+select {
+  font: inherit;
+  padding: 0.4rem;
+  border: 1px solid #767676;
+  border-radius: 0.25rem;
+}
+
+button {
+  font: inherit;
+  padding: 0.4rem 1rem;
+  background: #1f3a5f;
+  color: #fff;
+  border: none;
+  border-radius: 0.25rem;
+  cursor: pointer;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid #1f3a5f;
+  outline-offset: 2px;
+}
+
 table {
   width: 100%;
   border-collapse: collapse;
