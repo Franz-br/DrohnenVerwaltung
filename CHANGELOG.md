@@ -1,0 +1,14 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [Unreleased]
+
+### Added
+
+- Drones and student groups with unique names
+- Loans with batteries and propellers, returns, active loans and a permanent loan history
+- Angular frontend for all of the above
+- GitHub Actions workflow that builds and tests backend and frontend
+- README, changelog and pull request template
