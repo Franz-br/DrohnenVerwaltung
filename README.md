@@ -43,6 +43,16 @@ npm start
 
 Open <http://localhost:4200>. The dev server forwards `/api` to the backend on port 5092.
 
+### With Docker
+
+Docker is enough to run the whole system:
+
+```bash
+docker compose up --build
+```
+
+Open <http://localhost:8080>. Set `PORT` to use another port. The database is kept in the volume `drone-data`.
+
 ## Configuration
 
 Settings come from `appsettings.json` or from environment variables.

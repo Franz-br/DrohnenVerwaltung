@@ -1,0 +1,21 @@
+services:
+  backend:
+    build: ./backend
+    environment:
+      ConnectionStrings__DroneInventory: Data Source=/data/drone-inventory.db
+      Database__MigrateOnStartup: "true"
+    volumes:
+      - drone-data:/data
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend/drone-inventory-ui
+    # Only reachable from this computer. Change the address to open it to the network.
+    ports:
+      - "127.0.0.1:${PORT:-8080}:8080"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  drone-data:
