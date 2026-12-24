@@ -28,6 +28,16 @@ public static class DroneEndpoints
             return Results.Created($"/api/drones/{drone.Id}", drone);
         });
 
+        drones.MapGet("/{id:int}", async (int id, DroneService service, CancellationToken cancellationToken) =>
+            Results.Ok(await service.GetAsync(id, cancellationToken)));
+
+        drones.MapPut("/{id:int}", async (
+            int id,
+            UpdateDroneRequest request,
+            DroneService service,
+            CancellationToken cancellationToken) =>
+            Results.Ok(await service.UpdateAsync(id, request, cancellationToken)));
+
         return app;
     }
 }
