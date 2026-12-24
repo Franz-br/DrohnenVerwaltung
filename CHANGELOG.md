@@ -12,4 +12,5 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Angular frontend for all of the above
 - GitHub Actions workflow that builds and tests backend and frontend
 - `GET /health` reports whether the API and its database work
+- Setting `Database:MigrateOnStartup` applies migrations at startup outside Development
 - README, changelog and pull request template
