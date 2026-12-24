@@ -22,6 +22,16 @@ public static class StudentGroupEndpoints
             return Results.Created($"/api/student-groups/{group.Id}", group);
         });
 
+        groups.MapGet("/{id:int}", async (int id, StudentGroupService service, CancellationToken cancellationToken) =>
+            Results.Ok(await service.GetAsync(id, cancellationToken)));
+
+        groups.MapPut("/{id:int}", async (
+            int id,
+            UpdateStudentGroupRequest request,
+            StudentGroupService service,
+            CancellationToken cancellationToken) =>
+            Results.Ok(await service.UpdateAsync(id, request, cancellationToken)));
+
         return app;
     }
 }
