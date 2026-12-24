@@ -41,6 +41,30 @@ public class StudentGroupService(DroneInventoryDbContext db)
         return ToResponse(group);
     }
 
+    // Loans are kept permanently (REQ-010), so only a group that never had a loan can be deleted.
+    public async Task DeleteAsync(int id, CancellationToken cancellationToken)
+    {
+        var group = await FindAsync(id, cancellationToken);
+
+        if (await db.Loans.AnyAsync(loan => loan.StudentGroupId == id, cancellationToken))
+        {
+            throw HasLoans(group);
+        }
+
+        db.StudentGroups.Remove(group);
+
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException)
+        {
+            // The foreign key is the last line of defence, e.g. when a drone is loaned to the
+            // group at the same moment.
+            throw HasLoans(group);
+        }
+    }
+
     private async Task<StudentGroup> FindAsync(int id, CancellationToken cancellationToken) =>
         await db.StudentGroups.FindAsync([id], cancellationToken)
             ?? throw new NotFoundException($"No student group with id {id} exists.");
@@ -79,6 +103,9 @@ public class StudentGroupService(DroneInventoryDbContext db)
     }
 
     private static StudentGroupResponse ToResponse(StudentGroup group) => new(group.Id, group.Name);
+
+    private static ConflictException HasLoans(StudentGroup group) =>
+        new($"The student group \"{group.Name}\" cannot be deleted because it has loans.");
 
     private static ConflictException NameTaken(string name) =>
         new($"A student group named \"{name}\" already exists.");

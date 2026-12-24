@@ -20,4 +20,5 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Delete drones that were never loaned in the API
 - Edit and delete buttons on the drones page
 - Read and rename a single student group in the API
+- Delete student groups that never had a loan in the API
 - README, changelog and pull request template
