@@ -1,8 +1,18 @@
-<h1>Student groups</h1>
+<h1 #heading tabindex="-1">Student groups</h1>
 
-<app-student-group-form (created)="load()" />
+<app-student-group-form
+  [group]="editing()"
+  (created)="load()"
+  (updated)="finishEditing()"
+  (cancelled)="editing.set(null)"
+/>
 
 <h2>All student groups</h2>
+<p role="status">{{ confirmation() }}</p>
+@if (deleteError(); as message) {
+  <p role="alert" class="error">{{ message }}</p>
+}
+
 @if (error(); as message) {
   <p role="alert" class="error">{{ message }}</p>
 } @else if (loading()) {
@@ -12,7 +22,11 @@
 } @else {
   <ul class="group-list">
     @for (group of groups(); track group.id) {
-      <li>{{ group.name }}</li>
+      <li>
+        <span class="group-name">{{ group.name }}</span>
+        <button type="button" [attr.aria-label]="'Edit ' + group.name" (click)="editing.set(group)">Edit</button>
+        <button type="button" [attr.aria-label]="'Delete ' + group.name" (click)="delete(group)">Delete</button>
+      </li>
     }
   </ul>
 }

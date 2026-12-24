@@ -47,3 +47,10 @@ input:focus-visible {
   outline: 2px solid #1f3a5f;
   outline-offset: 2px;
 }
+
+button.secondary {
+  margin-left: 0.5rem;
+  background: #fff;
+  color: #1f3a5f;
+  border: 1px solid #1f3a5f;
+}

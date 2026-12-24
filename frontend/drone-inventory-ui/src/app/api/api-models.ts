@@ -34,6 +34,10 @@ export interface CreateStudentGroupRequest {
   name: string;
 }
 
+export interface UpdateStudentGroupRequest {
+  name: string;
+}
+
 export type LoanStatus = 'Active' | 'Returned';
 
 export type LoanItemType = 'Battery' | 'Propeller';

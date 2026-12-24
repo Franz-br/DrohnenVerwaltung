@@ -1,5 +1,6 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { StudentGroup } from '../api/api-models';
+import { problemMessage } from '../api/problem-message';
 import { StudentGroupApi } from './student-group-api';
 import { StudentGroupForm } from './student-group-form';
 
@@ -17,8 +18,41 @@ export class StudentGroupsPage {
   protected readonly loading = signal(true);
   protected readonly error = signal<string | null>(null);
 
+  protected readonly editing = signal<StudentGroup | null>(null);
+  // Result of the last deletion. Loading errors are shown separately.
+  protected readonly deleteError = signal<string | null>(null);
+  protected readonly confirmation = signal('');
+
+  private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
+
   constructor() {
     this.load();
+  }
+
+  protected finishEditing(): void {
+    this.editing.set(null);
+    this.load();
+  }
+
+  // The backend decides whether a group can be deleted: one with loans has to stay (REQ-010).
+  protected delete(group: StudentGroup): void {
+    if (!window.confirm(`Delete the student group "${group.name}"? This cannot be undone.`)) {
+      return;
+    }
+    this.confirmation.set('');
+    this.studentGroupApi.delete(group.id).subscribe({
+      next: () => {
+        this.deleteError.set(null);
+        this.confirmation.set(`${group.name} was deleted.`);
+        if (this.editing()?.id === group.id) {
+          this.editing.set(null);
+        }
+        // The pressed button disappears with its row, so the focus needs a new place.
+        this.heading().nativeElement.focus();
+        this.load();
+      },
+      error: (error) => this.deleteError.set(problemMessage(error))
+    });
   }
 
   protected load(): void {
