@@ -2,7 +2,7 @@
 
 @if (error(); as message) {
   <p role="alert" class="error">{{ message }}</p>
-} @else if (loading()) {
+} @else if (loading() && loans().length === 0) {
   <p>Loading loan history…</p>
 } @else if (loans().length === 0) {
   <p>No loan has been returned yet.</p>
@@ -32,4 +32,16 @@
       }
     </tbody>
   </table>
+
+  @if (pageCount() > 1) {
+    <nav class="pager" aria-label="Loan history pages">
+      <button type="button" [disabled]="loading() || page() === 1" (click)="load(page() - 1)">
+        Previous
+      </button>
+      <span role="status">Page {{ page() }} of {{ pageCount() }}</span>
+      <button type="button" [disabled]="loading() || page() === pageCount()" (click)="load(page() + 1)">
+        Next
+      </button>
+    </nav>
+  }
 }

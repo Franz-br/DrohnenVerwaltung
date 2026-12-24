@@ -57,6 +57,11 @@ export interface Loan {
   propellers: number;
 }
 
+export interface LoanPage {
+  loans: Loan[];
+  total: number;
+}
+
 // Error body returned by the backend for 400, 404 and 409 (RFC 7807).
 export interface ProblemDetails {
   title?: string;
