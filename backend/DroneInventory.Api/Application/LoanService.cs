@@ -7,27 +7,62 @@ namespace DroneInventory.Api.Application;
 
 public class LoanService(DroneInventoryDbContext db, TimeProvider timeProvider)
 {
-    public async Task<IReadOnlyList<LoanResponse>> ListAsync(LoanStatus status, CancellationToken cancellationToken)
+    public const int DefaultPageSize = 20;
+    public const int MaxPageSize = 100;
+
+    public Task<int> CountAsync(LoanStatus status, CancellationToken cancellationToken) =>
+        db.Loans.CountAsync(loan => loan.Status == status, cancellationToken);
+
+    // Without a page all loans are returned.
+    public async Task<IReadOnlyList<LoanResponse>> ListAsync(
+        LoanStatus status,
+        int? page,
+        int? pageSize,
+        CancellationToken cancellationToken)
     {
-        return await (
-                from loan in db.Loans
-                join drone in db.Drones on loan.DroneId equals drone.Id
-                join studentGroup in db.StudentGroups on loan.StudentGroupId equals studentGroup.Id
-                where loan.Status == status
-                orderby loan.LoanDate, drone.Name
-                select new LoanResponse(
-                    loan.Id,
-                    drone.Id,
-                    drone.Name,
-                    studentGroup.Id,
-                    studentGroup.Name,
-                    loan.LoanDate,
-                    loan.ReturnDate,
-                    loan.Status,
-                    loan.Items.Where(item => item.Type == LoanItemType.Battery).Sum(item => item.Quantity),
-                    loan.Items.Where(item => item.Type == LoanItemType.Propeller).Sum(item => item.Quantity)))
-            .ToListAsync(cancellationToken);
+        var loans = Query(status);
+
+        if (page is null)
+        {
+            return pageSize is null
+                ? await loans.ToListAsync(cancellationToken)
+                : throw new ValidationException("The page size can only be used together with a page.");
+        }
+
+        var size = pageSize ?? DefaultPageSize;
+
+        if (size is < 1 or > MaxPageSize)
+        {
+            throw new ValidationException($"The page size must be between 1 and {MaxPageSize}.");
+        }
+
+        // The upper limit keeps the number of skipped loans inside the range of an int.
+        if (page < 1 || page > int.MaxValue / size)
+        {
+            throw new ValidationException("The page is out of range. The first page is 1.");
+        }
+
+        return await loans.Skip((page.Value - 1) * size).Take(size).ToListAsync(cancellationToken);
     }
+
+    private IQueryable<LoanResponse> Query(LoanStatus status) =>
+        from loan in db.Loans
+        join drone in db.Drones on loan.DroneId equals drone.Id
+        join studentGroup in db.StudentGroups on loan.StudentGroupId equals studentGroup.Id
+        where loan.Status == status
+        // The id makes the order unique, so no loan shows up on two pages.
+        orderby loan.LoanDate, drone.Name, loan.Id
+        select new LoanResponse(
+            loan.Id,
+            drone.Id,
+            drone.Name,
+            studentGroup.Id,
+            studentGroup.Name,
+            loan.LoanDate,
+            loan.ReturnDate,
+            loan.Status,
+            loan.Items.Where(item => item.Type == LoanItemType.Battery).Sum(item => item.Quantity),
+            loan.Items.Where(item => item.Type == LoanItemType.Propeller).Sum(item => item.Quantity));
 
     public async Task<LoanResponse> CreateAsync(CreateLoanRequest request, CancellationToken cancellationToken)
     {
