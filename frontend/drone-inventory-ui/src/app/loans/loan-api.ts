@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
-import { Observable } from 'rxjs';
-import { CreateLoanRequest, Loan, LoanStatus } from '../api/api-models';
+import { map, Observable } from 'rxjs';
+import { CreateLoanRequest, Loan, LoanPage, LoanStatus } from '../api/api-models';
 
 @Service()
 export class LoanApi {
@@ -9,6 +9,21 @@ export class LoanApi {
 
   list(status: LoanStatus): Observable<Loan[]> {
     return this.http.get<Loan[]>('/api/loans', { params: { status } });
+  }
+
+  // The number of all returned loans is sent in a header next to the requested page.
+  history(page: number, pageSize: number): Observable<LoanPage> {
+    return this.http
+      .get<Loan[]>('/api/loans', {
+        params: { status: 'Returned', page, pageSize },
+        observe: 'response'
+      })
+      .pipe(
+        map((response) => ({
+          loans: response.body ?? [],
+          total: Number(response.headers.get('X-Total-Count') ?? 0)
+        }))
+      );
   }
 
   create(request: CreateLoanRequest): Observable<Loan> {

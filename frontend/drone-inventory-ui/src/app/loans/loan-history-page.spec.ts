@@ -34,7 +34,7 @@ describe('LoanHistoryPage', () => {
 
   async function render(loans: Loan[]) {
     const fixture = TestBed.createComponent(LoanHistoryPage);
-    httpTesting.expectOne('/api/loans?status=Returned').flush(loans);
+    httpTesting.expectOne('/api/loans?status=Returned&page=1&pageSize=20').flush(loans, { headers: { 'X-Total-Count': String(loans.length) } });
     await fixture.whenStable();
     return fixture.nativeElement as HTMLElement;
   }
@@ -64,11 +64,41 @@ describe('LoanHistoryPage', () => {
 
   it('shows an error when the history cannot be loaded', async () => {
     const fixture = TestBed.createComponent(LoanHistoryPage);
-    httpTesting.expectOne('/api/loans?status=Returned').flush(null, { status: 500, statusText: 'Server Error' });
+    httpTesting.expectOne('/api/loans?status=Returned&page=1&pageSize=20').flush(null, { status: 500, statusText: 'Server Error' });
     await fixture.whenStable();
 
     expect((fixture.nativeElement as HTMLElement).querySelector('[role="alert"]')?.textContent).toContain(
       'could not be loaded'
     );
+  });
+
+  it('loads the next page', async () => {
+    const fixture = TestBed.createComponent(LoanHistoryPage);
+    const page = fixture.nativeElement as HTMLElement;
+    const headers = { 'X-Total-Count': '21' };
+    httpTesting
+      .expectOne('/api/loans?status=Returned&page=1&pageSize=20')
+      .flush([returnedLoan(1, 'Group 1', '2026-08-21T10:00:00Z')], { headers });
+    await fixture.whenStable();
+
+    const [previous, next] = Array.from(page.querySelectorAll<HTMLButtonElement>('.pager button'));
+    expect(page.querySelector('.pager')?.textContent).toContain('Page 1 of 2');
+    expect(previous.disabled).toBe(true);
+
+    next.click();
+    httpTesting
+      .expectOne('/api/loans?status=Returned&page=2&pageSize=20')
+      .flush([returnedLoan(21, 'Group 21', '2026-08-21T10:00:00Z')], { headers });
+    await fixture.whenStable();
+
+    expect(page.querySelector('tbody td')?.textContent).toBe('Group 21');
+    expect(page.querySelector('.pager')?.textContent).toContain('Page 2 of 2');
+    expect(next.disabled).toBe(true);
+  });
+
+  it('shows no page buttons when everything fits on one page', async () => {
+    const page = await render([returnedLoan(1, 'Group 1', '2026-08-21T10:00:00Z')]);
+
+    expect(page.querySelector('.pager')).toBeNull();
   });
 });

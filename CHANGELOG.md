@@ -15,5 +15,5 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Setting `Database:MigrateOnStartup` applies migrations at startup outside Development
 - Docker Compose setup for the whole system
 - Search and status filter for the drone list
-- Optional pagination for loan lists in the API
+- Optional pagination for loan lists in the API, used by the loan history page
 - README, changelog and pull request template
