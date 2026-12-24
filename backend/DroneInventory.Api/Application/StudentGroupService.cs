@@ -15,9 +15,40 @@ public class StudentGroupService(DroneInventoryDbContext db)
             .ToListAsync(cancellationToken);
     }
 
+    public async Task<StudentGroupResponse> GetAsync(int id, CancellationToken cancellationToken) =>
+        ToResponse(await FindAsync(id, cancellationToken));
+
     public async Task<StudentGroupResponse> CreateAsync(CreateStudentGroupRequest request, CancellationToken cancellationToken)
     {
-        var name = request.Name?.Trim();
+        var group = new StudentGroup { Name = await ValidateNameAsync(request.Name, null, cancellationToken) };
+
+        db.StudentGroups.Add(group);
+        await SaveAsync(group.Name, cancellationToken);
+
+        return ToResponse(group);
+    }
+
+    public async Task<StudentGroupResponse> UpdateAsync(
+        int id,
+        UpdateStudentGroupRequest request,
+        CancellationToken cancellationToken)
+    {
+        var group = await FindAsync(id, cancellationToken);
+
+        group.Name = await ValidateNameAsync(request.Name, id, cancellationToken);
+        await SaveAsync(group.Name, cancellationToken);
+
+        return ToResponse(group);
+    }
+
+    private async Task<StudentGroup> FindAsync(int id, CancellationToken cancellationToken) =>
+        await db.StudentGroups.FindAsync([id], cancellationToken)
+            ?? throw new NotFoundException($"No student group with id {id} exists.");
+
+    // Returns the trimmed name. The group being updated may keep its own name.
+    private async Task<string> ValidateNameAsync(string? input, int? ownId, CancellationToken cancellationToken)
+    {
+        var name = input?.Trim();
 
         if (string.IsNullOrEmpty(name))
         {
@@ -25,15 +56,16 @@ public class StudentGroupService(DroneInventoryDbContext db)
         }
 
         // The name column uses the NOCASE collation, so this comparison ignores case.
-        if (await db.StudentGroups.AnyAsync(group => group.Name == name, cancellationToken))
+        if (await db.StudentGroups.AnyAsync(group => group.Name == name && group.Id != ownId, cancellationToken))
         {
-            throw new ConflictException($"A student group named \"{name}\" already exists.");
+            throw NameTaken(name);
         }
 
-        var group = new StudentGroup { Name = name };
+        return name;
+    }
 
-        db.StudentGroups.Add(group);
-
+    private async Task SaveAsync(string name, CancellationToken cancellationToken)
+    {
         try
         {
             await db.SaveChangesAsync(cancellationToken);
@@ -42,9 +74,12 @@ public class StudentGroupService(DroneInventoryDbContext db)
         {
             // The unique index on the name is the last line of defence, e.g. for two
             // simultaneous requests with the same name.
-            throw new ConflictException($"A student group named \"{name}\" already exists.");
+            throw NameTaken(name);
         }
-
-        return new StudentGroupResponse(group.Id, group.Name);
     }
+
+    private static StudentGroupResponse ToResponse(StudentGroup group) => new(group.Id, group.Name);
+
+    private static ConflictException NameTaken(string name) =>
+        new($"A student group named \"{name}\" already exists.");
 }
