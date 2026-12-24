@@ -43,6 +43,15 @@ npm start
 
 Open <http://localhost:4200>. The dev server forwards `/api` to the backend on port 5092.
 
+## Configuration
+
+Settings come from `appsettings.json` or from environment variables.
+
+| Environment variable | Default | Purpose |
+|---|---|---|
+| `ConnectionStrings__DroneInventory` | `Data Source=drone-inventory.db` | SQLite database |
+| `Database__MigrateOnStartup` | `true` in Development, otherwise `false` | Apply migrations when the API starts |
+
 ## Tests
 
 ```bash

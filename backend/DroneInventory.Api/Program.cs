@@ -37,7 +37,12 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+}
 
+// On by default in Development only. Elsewhere it is opt-in, so nobody changes a
+// production schema by accident.
+if (app.Configuration.GetValue("Database:MigrateOnStartup", app.Environment.IsDevelopment()))
+{
     using var scope = app.Services.CreateScope();
     scope.ServiceProvider.GetRequiredService<DroneInventoryDbContext>().Database.Migrate();
 }
