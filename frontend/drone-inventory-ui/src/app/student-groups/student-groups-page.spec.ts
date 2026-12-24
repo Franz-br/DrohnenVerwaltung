@@ -19,10 +19,13 @@ describe('StudentGroupsPage', () => {
     page = fixture.nativeElement as HTMLElement;
   });
 
-  afterEach(() => httpTesting.verify());
+  afterEach(() => {
+    httpTesting.verify();
+    vi.restoreAllMocks();
+  });
 
   function groupNames() {
-    return Array.from(page.querySelectorAll('.group-list li')).map((item) => item.textContent?.trim());
+    return Array.from(page.querySelectorAll('.group-list .group-name')).map((item) => item.textContent?.trim());
   }
 
   function type(value: string) {
@@ -95,5 +98,65 @@ describe('StudentGroupsPage', () => {
 
     httpTesting.expectNone({ method: 'POST', url: '/api/student-groups' });
     expect(page.querySelector('#group-name-error')?.textContent).toContain('Please enter a name.');
+  });
+
+  it('renames a student group and reloads the list', async () => {
+    httpTesting.expectOne('/api/student-groups').flush([{ id: 3, name: 'Gruop 3' }]);
+    await fixture.whenStable();
+
+    page.querySelector<HTMLButtonElement>('[aria-label="Edit Gruop 3"]')!.click();
+    await fixture.whenStable();
+    expect(page.querySelector<HTMLInputElement>('#group-name')!.value).toBe('Gruop 3');
+
+    type('Group 3');
+    await submit();
+    const request = httpTesting.expectOne({ method: 'PUT', url: '/api/student-groups/3' });
+    expect(request.request.body).toEqual({ name: 'Group 3' });
+    request.flush({ id: 3, name: 'Group 3' });
+    await settle();
+    httpTesting.expectOne('/api/student-groups').flush([{ id: 3, name: 'Group 3' }]);
+    await fixture.whenStable();
+
+    expect(groupNames()).toEqual(['Group 3']);
+    expect(page.querySelector<HTMLInputElement>('#group-name')!.value).toBe('');
+  });
+
+  it('deletes a student group after a confirmation', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    httpTesting.expectOne('/api/student-groups').flush([{ id: 3, name: 'Group 3' }]);
+    await fixture.whenStable();
+
+    page.querySelector<HTMLButtonElement>('[aria-label="Delete Group 3"]')!.click();
+    httpTesting.expectOne({ method: 'DELETE', url: '/api/student-groups/3' }).flush(null);
+    httpTesting.expectOne('/api/student-groups').flush([]);
+    await fixture.whenStable();
+
+    expect(page.querySelector('[role="status"]')?.textContent).toBe('Group 3 was deleted.');
+  });
+
+  it('does not delete a student group without a confirmation', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(false);
+    httpTesting.expectOne('/api/student-groups').flush([{ id: 3, name: 'Group 3' }]);
+    await fixture.whenStable();
+
+    page.querySelector<HTMLButtonElement>('[aria-label="Delete Group 3"]')!.click();
+
+    httpTesting.expectNone({ method: 'DELETE', url: '/api/student-groups/3' });
+  });
+
+  it('shows why a student group cannot be deleted', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    httpTesting.expectOne('/api/student-groups').flush([{ id: 3, name: 'Group 3' }]);
+    await fixture.whenStable();
+    const detail = 'The student group "Group 3" cannot be deleted because it has loans.';
+
+    page.querySelector<HTMLButtonElement>('[aria-label="Delete Group 3"]')!.click();
+    httpTesting
+      .expectOne({ method: 'DELETE', url: '/api/student-groups/3' })
+      .flush({ status: 409, detail }, { status: 409, statusText: 'Conflict' });
+    await fixture.whenStable();
+
+    expect(page.querySelector('[role="alert"]')?.textContent).toBe(detail);
+    expect(groupNames()).toEqual(['Group 3']);
   });
 });

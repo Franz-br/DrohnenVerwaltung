@@ -8,7 +8,7 @@ OpenSpec-Projekt von Franz-Ludwig Broschek und Christoph Fercher.
 ## Features
 
 - Add drones and student groups, each with a unique name
-- Edit drones, and delete them if they were never loaned
+- Edit drones and student groups, and delete them if they have no loans
 - Search drones by name or description and filter them by status
 - Loan an available drone with batteries and propellers to a student group
 - Return a loan. The backend sets the return date

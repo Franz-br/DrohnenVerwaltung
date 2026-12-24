@@ -1,9 +1,10 @@
 <form (submit)="save($event)" novalidate aria-labelledby="group-form-title">
-  <h2 id="group-form-title">Add a student group</h2>
+  <h2 id="group-form-title">{{ group() ? 'Edit ' + group()!.name : 'Add a student group' }}</h2>
 
   <div class="field">
     <label for="group-name">Name</label>
     <input
+      #nameInput
       id="group-name"
       type="text"
       [formField]="groupForm.name"
@@ -23,5 +24,8 @@
     <p role="alert" class="error">{{ message }}</p>
   }
 
-  <button type="submit" [disabled]="groupForm().submitting()">Add student group</button>
+  <button type="submit" [disabled]="groupForm().submitting()">{{ group() ? 'Save changes' : 'Add student group' }}</button>
+  @if (group()) {
+    <button type="button" class="secondary" (click)="cancelled.emit()">Cancel</button>
+  }
 </form>
