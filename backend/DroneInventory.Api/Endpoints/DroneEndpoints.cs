@@ -1,5 +1,6 @@
 using DroneInventory.Api.Application;
 using DroneInventory.Api.Contracts;
+using DroneInventory.Api.Domain;
 
 namespace DroneInventory.Api.Endpoints;
 
@@ -9,8 +10,13 @@ public static class DroneEndpoints
     {
         var drones = app.MapGroup("/api/drones");
 
-        drones.MapGet("", async (DroneService service, CancellationToken cancellationToken) =>
-            Results.Ok(await service.ListAsync(cancellationToken)));
+        // Both filters are optional: GET /api/drones?search=tello&status=Available
+        drones.MapGet("", async (
+            string? search,
+            DroneStatus? status,
+            DroneService service,
+            CancellationToken cancellationToken) =>
+            Results.Ok(await service.ListAsync(search, status, cancellationToken)));
 
         drones.MapPost("", async (
             CreateDroneRequest request,

@@ -1,5 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
-import { Drone } from '../api/api-models';
+import { form, FormField } from '@angular/forms/signals';
+import { Drone, DroneStatus } from '../api/api-models';
 import { DroneApi } from './drone-api';
 import { DroneForm } from './drone-form';
 
@@ -7,7 +8,7 @@ import { DroneForm } from './drone-form';
 // The status comes from the backend, where it is derived from the active loan.
 @Component({
   selector: 'app-drone-list-page',
-  imports: [DroneForm],
+  imports: [DroneForm, FormField],
   templateUrl: './drone-list-page.html',
   styleUrl: './drone-list-page.css'
 })
@@ -18,15 +19,30 @@ export class DroneListPage {
   protected readonly loading = signal(true);
   protected readonly error = signal<string | null>(null);
 
+  private readonly filter = signal<{ search: string; status: DroneStatus | '' }>({
+    search: '',
+    status: ''
+  });
+  protected readonly filterForm = form(this.filter);
+  // The filter of the shown list, which can differ from what is being typed.
+  protected readonly filtered = signal(false);
+
   constructor() {
+    this.load();
+  }
+
+  protected search(event: Event): void {
+    event.preventDefault();
     this.load();
   }
 
   protected load(): void {
     this.loading.set(true);
-    this.droneApi.list().subscribe({
+    const filter = this.filter();
+    this.droneApi.list({ search: filter.search.trim(), status: filter.status }).subscribe({
       next: (drones) => {
         this.drones.set(drones);
+        this.filtered.set(filter.search.trim() !== '' || filter.status !== '');
         this.error.set(null);
         this.loading.set(false);
       },

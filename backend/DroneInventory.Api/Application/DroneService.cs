@@ -7,10 +7,33 @@ namespace DroneInventory.Api.Application;
 
 public class DroneService(DroneInventoryDbContext db)
 {
-    public async Task<IReadOnlyList<DroneResponse>> ListAsync(CancellationToken cancellationToken)
+    private const string LikeEscape = "\\";
+
+    public async Task<IReadOnlyList<DroneResponse>> ListAsync(
+        string? search,
+        DroneStatus? status,
+        CancellationToken cancellationToken)
     {
+        var drones = db.Drones.AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            // LIKE ignores the case of ASCII letters in SQLite, Contains would not.
+            var pattern = $"%{EscapeLike(search.Trim())}%";
+            drones = drones.Where(drone =>
+                EF.Functions.Like(drone.Name, pattern, LikeEscape)
+                || EF.Functions.Like(drone.Description, pattern, LikeEscape));
+        }
+
+        if (status is not null)
+        {
+            var loaned = status == DroneStatus.Loaned;
+            drones = drones.Where(drone =>
+                db.Loans.Any(loan => loan.DroneId == drone.Id && loan.Status == LoanStatus.Active) == loaned);
+        }
+
         // The status is derived from the active loan of a drone and never stored (design D1).
-        return await db.Drones
+        return await drones
             .OrderBy(drone => drone.Name)
             .Select(drone => new DroneResponse(
                 drone.Id,
@@ -59,4 +82,10 @@ public class DroneService(DroneInventoryDbContext db)
         // A new drone has no loans yet, so it is always available.
         return new DroneResponse(drone.Id, drone.Name, drone.Description, DroneStatus.Available);
     }
+
+    // % and _ are wildcards in LIKE, but here they are ordinary characters of the search text.
+    private static string EscapeLike(string text) =>
+        text.Replace(LikeEscape, LikeEscape + LikeEscape)
+            .Replace("%", LikeEscape + "%")
+            .Replace("_", LikeEscape + "_");
 }

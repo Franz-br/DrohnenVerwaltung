@@ -8,6 +8,7 @@ OpenSpec-Projekt von Franz-Ludwig Broschek und Christoph Fercher.
 ## Features
 
 - Add drones and student groups, each with a unique name
+- Search drones by name or description and filter them by status
 - Loan an available drone with batteries and propellers to a student group
 - Return a loan. The backend sets the return date
 - See active loans and the permanent loan history
@@ -77,7 +78,7 @@ npm test -- --watch=false
 
 | Method and path | Purpose |
 |---|---|
-| `GET /api/drones` | List drones with their status |
+| `GET /api/drones?search=tello&status=Available` | List drones with their status. Both filters are optional |
 | `POST /api/drones` | Add a drone |
 | `GET /api/student-groups` | List student groups |
 | `POST /api/student-groups` | Add a student group |

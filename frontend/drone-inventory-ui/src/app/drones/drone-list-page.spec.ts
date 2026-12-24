@@ -59,6 +59,26 @@ describe('DroneListPage', () => {
     expect(page.querySelector('table')).toBeNull();
   });
 
+  it('searches with the entered text and status', async () => {
+    const fixture = TestBed.createComponent(DroneListPage);
+    const page = fixture.nativeElement as HTMLElement;
+    httpTesting.expectOne('/api/drones').flush([]);
+    await fixture.whenStable();
+
+    const search = page.querySelector<HTMLInputElement>('#drone-search')!;
+    search.value = ' tello ';
+    search.dispatchEvent(new Event('input'));
+    const status = page.querySelector<HTMLSelectElement>('#drone-status')!;
+    status.value = 'Loaned';
+    status.dispatchEvent(new Event('input'));
+    status.dispatchEvent(new Event('change'));
+    page.querySelector<HTMLButtonElement>('.filter button')!.click();
+    httpTesting.expectOne('/api/drones?search=tello&status=Loaned').flush([]);
+    await fixture.whenStable();
+
+    expect(page.textContent).toContain('No drones match your search.');
+  });
+
   it('shows an error when the drones cannot be loaded', async () => {
     const page = await render('error');
 

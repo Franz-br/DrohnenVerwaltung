@@ -10,6 +10,11 @@ export interface Drone {
   status: DroneStatus;
 }
 
+export interface DroneFilter {
+  search?: string;
+  status?: DroneStatus | '';
+}
+
 export interface CreateDroneRequest {
   name: string;
   description: string;
