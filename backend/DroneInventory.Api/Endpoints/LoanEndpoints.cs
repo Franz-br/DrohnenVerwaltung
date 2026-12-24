@@ -1,3 +1,4 @@
+using System.Globalization;
 using DroneInventory.Api.Application;
 using DroneInventory.Api.Contracts;
 using DroneInventory.Api.Domain;
@@ -13,8 +14,25 @@ public static class LoanEndpoints
         // GET /api/loans?status=Active lists the active loans (REQ-007),
         // GET /api/loans?status=Returned the loan history (REQ-010).
         // There is deliberately no DELETE route: returned loans are never deleted.
-        loans.MapGet("", async (LoanStatus status, LoanService service, CancellationToken cancellationToken) =>
-            Results.Ok(await service.ListAsync(status, cancellationToken)));
+        // With ?page=1&pageSize=20 one page is returned, and X-Total-Count holds the number of all loans.
+        loans.MapGet("", async (
+            LoanStatus status,
+            int? page,
+            int? pageSize,
+            LoanService service,
+            HttpResponse response,
+            CancellationToken cancellationToken) =>
+        {
+            var result = await service.ListAsync(status, page, pageSize, cancellationToken);
+
+            if (page is not null)
+            {
+                response.Headers["X-Total-Count"] =
+                    (await service.CountAsync(status, cancellationToken)).ToString(CultureInfo.InvariantCulture);
+            }
+
+            return Results.Ok(result);
+        });
 
         loans.MapPost("", async (
             CreateLoanRequest request,

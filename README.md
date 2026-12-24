@@ -88,6 +88,9 @@ npm test -- --watch=false
 | `POST /api/loans/{id}/return` | Return a loan |
 | `GET /health` | Check the API and its database |
 
+Loan lists can be loaded page by page with `page` and `pageSize` (1 to 100, default 20), for example
+`GET /api/loans?status=Returned&page=1&pageSize=20`. The header `X-Total-Count` then holds the total number.
+
 Errors are returned as Problem Details (`400`, `404`, `409`). Example requests are in
 [`DroneInventory.Api.http`](backend/DroneInventory.Api/DroneInventory.Api.http).
 
