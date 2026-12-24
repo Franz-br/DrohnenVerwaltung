@@ -4,6 +4,7 @@ services:
     environment:
       ConnectionStrings__DroneInventory: Data Source=/data/drone-inventory.db
       Database__MigrateOnStartup: "true"
+      Auth__Password: ${AUTH_PASSWORD:?Set AUTH_PASSWORD to the login password}
     volumes:
       - drone-data:/data
     restart: unless-stopped

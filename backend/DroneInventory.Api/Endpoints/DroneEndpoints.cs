@@ -8,7 +8,7 @@ public static class DroneEndpoints
 {
     public static IEndpointRouteBuilder MapDroneEndpoints(this IEndpointRouteBuilder app)
     {
-        var drones = app.MapGroup("/api/drones");
+        var drones = app.MapGroup("/api/drones").RequireAuthorization();
 
         // Both filters are optional: GET /api/drones?search=tello&status=Available
         drones.MapGet("", async (

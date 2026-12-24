@@ -7,7 +7,7 @@ public static class StudentGroupEndpoints
 {
     public static IEndpointRouteBuilder MapStudentGroupEndpoints(this IEndpointRouteBuilder app)
     {
-        var groups = app.MapGroup("/api/student-groups");
+        var groups = app.MapGroup("/api/student-groups").RequireAuthorization();
 
         groups.MapGet("", async (StudentGroupService service, CancellationToken cancellationToken) =>
             Results.Ok(await service.ListAsync(cancellationToken)));

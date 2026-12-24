@@ -3,6 +3,14 @@
 # Run the requests in order on a fresh database: the ids 1 below are the drone,
 # student group and loan created by the first requests.
 
+### Log in with the password from the environment variable Auth__Password -> 204
+POST {{DroneInventory.Api_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "password": "{{$processEnv Auth__Password}}"
+}
+
 ### REQ-001: Create drone -> 201
 POST {{DroneInventory.Api_HostAddress}}/api/drones
 Content-Type: application/json
