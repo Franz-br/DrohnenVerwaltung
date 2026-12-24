@@ -66,6 +66,7 @@ npm test -- --watch=false
 | `GET /api/loans?status=Returned` | List the loan history |
 | `POST /api/loans` | Loan a drone |
 | `POST /api/loans/{id}/return` | Return a loan |
+| `GET /health` | Check the API and its database |
 
 Errors are returned as Problem Details (`400`, `404`, `409`). Example requests are in
 [`DroneInventory.Api.http`](backend/DroneInventory.Api/DroneInventory.Api.http).

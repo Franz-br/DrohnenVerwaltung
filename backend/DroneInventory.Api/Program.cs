@@ -24,6 +24,10 @@ builder.Services.AddScoped<LoanService>();
 builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
+// Reports unhealthy when the database cannot be reached.
+builder.Services.AddHealthChecks()
+    .AddDbContextCheck<DroneInventoryDbContext>();
+
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ProblemDetailsExceptionHandler>();
 
@@ -41,6 +45,8 @@ if (app.Environment.IsDevelopment())
 app.UseExceptionHandler();
 
 app.UseHttpsRedirection();
+
+app.MapHealthChecks("/health");
 
 app.MapDroneEndpoints();
 app.MapStudentGroupEndpoints();

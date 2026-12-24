@@ -11,4 +11,5 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Loans with batteries and propellers, returns, active loans and a permanent loan history
 - Angular frontend for all of the above
 - GitHub Actions workflow that builds and tests backend and frontend
+- `GET /health` reports whether the API and its database work
 - README, changelog and pull request template
