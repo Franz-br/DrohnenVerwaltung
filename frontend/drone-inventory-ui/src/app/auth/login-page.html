@@ -1,0 +1,28 @@
+<h1>Log in</h1>
+
+<form (submit)="logIn($event)" novalidate>
+  <div class="field">
+    <label for="password">Password</label>
+    <input
+      id="password"
+      type="password"
+      autocomplete="current-password"
+      [formField]="loginForm.password"
+      [attr.aria-invalid]="loginForm.password().touched() && loginForm.password().invalid()"
+      aria-describedby="password-error"
+    />
+    <p id="password-error" class="error">
+      @if (loginForm.password().touched()) {
+        @for (error of loginForm.password().errors(); track $index) {
+          {{ error.message }}
+        }
+      }
+    </p>
+  </div>
+
+  @if (serverError(); as message) {
+    <p role="alert" class="error">{{ message }}</p>
+  }
+
+  <button type="submit" [disabled]="loginForm().submitting()">Log in</button>
+</form>

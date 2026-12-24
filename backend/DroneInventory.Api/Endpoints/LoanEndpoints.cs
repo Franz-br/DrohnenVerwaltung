@@ -9,7 +9,7 @@ public static class LoanEndpoints
 {
     public static IEndpointRouteBuilder MapLoanEndpoints(this IEndpointRouteBuilder app)
     {
-        var loans = app.MapGroup("/api/loans");
+        var loans = app.MapGroup("/api/loans").RequireAuthorization();
 
         // GET /api/loans?status=Active lists the active loans (REQ-007),
         // GET /api/loans?status=Returned the loan history (REQ-010).

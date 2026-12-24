@@ -4,6 +4,11 @@ import { Routes } from '@angular/router';
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'drones' },
   {
+    path: 'login',
+    title: 'Log in',
+    loadComponent: () => import('./auth/login-page').then((m) => m.LoginPage)
+  },
+  {
     path: 'drones',
     title: 'Drones',
     loadComponent: () => import('./drones/drone-list-page').then((m) => m.DroneListPage)

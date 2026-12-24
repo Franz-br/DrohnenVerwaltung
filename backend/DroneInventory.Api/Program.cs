@@ -3,6 +3,7 @@ using DroneInventory.Api.Application;
 using DroneInventory.Api.Data;
 using DroneInventory.Api.Endpoints;
 using DroneInventory.Api.ErrorHandling;
+using DroneInventory.Api.Security;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -31,7 +32,11 @@ builder.Services.AddHealthChecks()
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ProblemDetailsExceptionHandler>();
 
+builder.Services.AddTeacherLogin();
+
 var app = builder.Build();
+
+app.Services.GetRequiredService<TeacherPassword>().EnsureConfigured();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
@@ -51,7 +56,12 @@ app.UseExceptionHandler();
 
 app.UseHttpsRedirection();
 
+app.UseAuthentication();
+app.UseAuthorization();
+app.UseRateLimiter();
+
 app.MapHealthChecks("/health");
+app.MapAuthEndpoints();
 
 app.MapDroneEndpoints();
 app.MapStudentGroupEndpoints();

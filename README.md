@@ -11,6 +11,7 @@ OpenSpec-Projekt von Franz-Ludwig Broschek und Christoph Fercher.
 - Edit drones and student groups, and delete them if they have no loans
 - Search drones by name or description and filter them by status
 - Loan an available drone with batteries and propellers to a student group
+- Log in with a shared password
 - Return a loan. The backend sets the return date
 - See active loans and the permanent loan history
 
@@ -32,8 +33,11 @@ You need the [.NET 10 SDK](https://dotnet.microsoft.com/download) and [Node.js 2
 Start the backend. In Development it creates the SQLite database by itself:
 
 ```bash
-dotnet run --project backend/DroneInventory.Api --launch-profile http
+Auth__Password=choose-one dotnet run --project backend/DroneInventory.Api --launch-profile http
 ```
+
+The API does not start without a password. Everyone who uses the system logs in with it.
+In PowerShell, set the environment variable `Auth__Password` first, then run the command without the prefix.
 
 Start the frontend in a second terminal:
 
@@ -50,7 +54,7 @@ Open <http://localhost:4200>. The dev server forwards `/api` to the backend on p
 Docker is enough to run the whole system:
 
 ```bash
-docker compose up --build
+AUTH_PASSWORD=choose-one docker compose up --build
 ```
 
 Open <http://localhost:8080>. Set `PORT` to use another port. The database is kept in the volume `drone-data`.
@@ -61,6 +65,7 @@ Settings come from `appsettings.json` or from environment variables.
 
 | Environment variable | Default | Purpose |
 |---|---|---|
+| `Auth__Password` | none, required | Password for the login |
 | `ConnectionStrings__DroneInventory` | `Data Source=drone-inventory.db` | SQLite database |
 | `Database__MigrateOnStartup` | `true` in Development, otherwise `false` | Apply migrations when the API starts |
 
@@ -79,6 +84,8 @@ npm test -- --watch=false
 
 | Method and path | Purpose |
 |---|---|
+| `POST /api/auth/login` | Log in. Sets a session cookie |
+| `POST /api/auth/logout` | Log out |
 | `GET /api/drones?search=tello&status=Available` | List drones with their status. Both filters are optional |
 | `POST /api/drones` | Add a drone |
 | `GET /api/drones/{id}` | Read a drone |
@@ -98,6 +105,7 @@ npm test -- --watch=false
 Loan lists can be loaded page by page with `page` and `pageSize` (1 to 100, default 20), for example
 `GET /api/loans?status=Returned&page=1&pageSize=20`. The header `X-Total-Count` then holds the total number.
 
+All paths except the login and the health check answer `401` without a login.
 Errors are returned as Problem Details (`400`, `404`, `409`). Example requests are in
 [`DroneInventory.Api.http`](backend/DroneInventory.Api/DroneInventory.Api.http).
 
