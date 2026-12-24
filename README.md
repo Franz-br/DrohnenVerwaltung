@@ -82,6 +82,7 @@ npm test -- --watch=false
 | `POST /api/drones` | Add a drone |
 | `GET /api/drones/{id}` | Read a drone |
 | `PUT /api/drones/{id}` | Change name and description |
+| `DELETE /api/drones/{id}` | Delete a drone that was never loaned |
 | `GET /api/student-groups` | List student groups |
 | `POST /api/student-groups` | Add a student group |
 | `GET /api/loans?status=Active` | List active loans |

@@ -17,4 +17,5 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Search and status filter for the drone list
 - Optional pagination for loan lists in the API, used by the loan history page
 - Read and update a single drone in the API
+- Delete drones that were never loaned in the API
 - README, changelog and pull request template
