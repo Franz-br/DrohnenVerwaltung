@@ -117,3 +117,7 @@ Errors are returned as Problem Details (`400`, `404`, `409`). Example requests a
 | `backend/DroneInventory.Api.Tests` | Integration and unit tests |
 | `frontend/drone-inventory-ui` | Angular application |
 | `openspec` | Proposal, design, specs and tasks |
+
+## License
+
+[MIT](LICENSE)

@@ -23,3 +23,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Delete student groups that never had a loan in the API
 - Login with a shared password. The API needs the setting `Auth:Password` and does not start without it
 - README, changelog and pull request template
+- MIT license
